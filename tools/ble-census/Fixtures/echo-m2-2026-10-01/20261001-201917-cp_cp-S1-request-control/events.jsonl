@@ -1,0 +1,25 @@
+{"argv":["<host-path>","cp","00000000-0000-0000-0000-000000000000","--operator-word","request-control","--watch","15","--marks","<host-path>"],"binary":"<host-path>","cmd":"cp","kind":"start","os":"Version 26.6.2 (Build 25G83)","t":0.002,"wall":"2026-10-02T00:19:17.854Z"}
+{"authorization":"allowedAlways","kind":"central-state","state":"poweredOn","t":0.019,"wall":"2026-10-02T00:19:17.871Z"}
+{"id":"00000000-0000-0000-0000-000000000000","kind":"connected","name":"Rogue Echo Bike V3 000000","t":0.61899999999999999,"wall":"2026-10-02T00:19:18.471Z"}
+{"bytes":"00","kind":"cp-check","ok":true,"op":"request-control","reason":"Request Control: no 0x2ACC target bit gates it","t":1.1279999999999999,"wall":"2026-10-02T00:19:18.980Z"}
+{"char":"2AD2","error":"","isNotifying":true,"kind":"notify-state","t":1.1870000000000001,"wall":"2026-10-02T00:19:19.039Z"}
+{"char":"2AD3","error":"","isNotifying":true,"kind":"notify-state","t":1.2470000000000001,"wall":"2026-10-02T00:19:19.099Z"}
+{"char":"2AD9","error":"","isNotifying":true,"kind":"notify-state","t":1.3069999999999999,"wall":"2026-10-02T00:19:19.159Z"}
+{"char":"2ADA","error":"","isNotifying":true,"kind":"notify-state","t":1.369,"wall":"2026-10-02T00:19:19.221Z"}
+{"char":"0000FFF1-0000-1000-8000-E50E24DCCA9E","error":"","isNotifying":true,"kind":"notify-state","t":1.427,"wall":"2026-10-02T00:19:19.279Z"}
+{"char":"2AD3","fields":[{"name":"Training Status","raw":1,"unit":"","value":1}],"flags":0,"hex":"0001","kind":"notify","seg":0,"service":"1826","t":1.429,"text":["Idle"],"wall":"2026-10-02T00:19:19.281Z"}
+{"char":"2A19","error":"","isNotifying":true,"kind":"notify-state","t":1.4870000000000001,"wall":"2026-10-02T00:19:19.339Z"}
+{"char":"2A37","error":"","isNotifying":true,"kind":"notify-state","t":1.5469999999999999,"wall":"2026-10-02T00:19:19.399Z"}
+{"bytes":"00","kind":"cp-write","op":"request-control","t":1.55,"wall":"2026-10-02T00:19:19.402Z"}
+{"kind":"cp-result","op":"request-control","response":"","t":1.607,"wall":"2026-10-02T00:19:19.459Z","write":"ok"}
+{"char":"2AD9","fields":[{"name":"Request Op Code","raw":0,"unit":"","value":0},{"name":"Result Code","raw":1,"unit":"","value":1}],"flags":0,"hex":"800001","kind":"notify","seg":0,"service":"1826","t":1.609,"text":["Response to Request Control","Success"],"wall":"2026-10-02T00:19:19.461Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":3.4969999999999999,"text":[],"wall":"2026-10-02T00:19:21.349Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":5.4779999999999998,"text":[],"wall":"2026-10-02T00:19:23.330Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":7.5019999999999998,"text":[],"wall":"2026-10-02T00:19:25.354Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":9.5269999999999992,"text":[],"wall":"2026-10-02T00:19:27.379Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":11.477,"text":[],"wall":"2026-10-02T00:19:29.329Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":13.504,"text":[],"wall":"2026-10-02T00:19:31.356Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":15.526999999999999,"text":[],"wall":"2026-10-02T00:19:33.379Z"}
+{"char":"2A37","fields":[{"name":"Heart Rate","raw":0,"unit":"bpm","value":0},{"name":"Sensor Contact","raw":0,"unit":"bits 1-2","value":0}],"flags":0,"hex":"0000","kind":"notify","seg":0,"service":"180D","t":17.478000000000002,"text":[],"wall":"2026-10-02T00:19:35.329Z"}
+{"error":"","id":"00000000-0000-0000-0000-000000000000","kind":"disconnected","t":17.757000000000001,"wall":"2026-10-02T00:19:35.608Z"}
+{"code":0,"kind":"exit","t":19.760000000000002,"wall":"2026-10-02T00:19:37.612Z"}
