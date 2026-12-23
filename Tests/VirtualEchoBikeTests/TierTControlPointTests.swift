@@ -124,4 +124,58 @@ final class TierTControlPointTests: XCTestCase {
         assertReplayMatches(r)
         XCTAssertEqual(r.expected["2ADA"]?.map { hexString($0.bytes) }, ["0a0a00"])
     }
+
+    // MARK: a session opened by the pedals, then started or stopped by a client
+
+    private func ridden(_ change: (inout VirtualEchoBike.Config) -> Void = { _ in }) -> (VirtualEchoBike, () -> [(String, [UInt8])]) {
+        var c = VirtualEchoBike.Config()
+        change(&c)
+        var out: [(String, [UInt8])] = []
+        let b = VirtualEchoBike(config: c) { out.append(($0, $1)) }
+        b.connect()
+        for u in ["2AD3", "2ADA", "2AD9", "2AD2"] { b.subscribe(u) }
+        for s in 1...40 { b.frameTick(at: Double(s), rider: .init(cadence: 72, pedalling: true)) }
+        return (b, { out })
+    }
+    private func frames(_ out: [(String, [UInt8])]) -> [VirtualEchoBike.IndoorBikeData] {
+        out.filter { $0.0 == "2AD2" }.compactMap { VirtualEchoBike.IndoorBikeData(bytes: $0.1) }
+    }
+
+    /// Measured on a real console, 2026-12-22: 2 kcal ridden, then a 30 kcal target and a start. It went on from 2.
+    func testStartOnAnOpenSessionDoesNotResetIt() {
+        let (b, out) = ridden()
+        let before = frames(out()).last!
+        for w: [UInt8] in [[0x00], [0x09, 30, 0], [0x07]] { b.write("2AD9", w) }
+        b.frameTick(at: 41, rider: .init(cadence: 72, pedalling: true))
+        let after = frames(out()).last!
+        XCTAssertGreaterThan(before.elapsedTime, 30, "control: a session was open")
+        XCTAssertGreaterThan(after.elapsedTime, before.elapsedTime)
+        XCTAssertGreaterThanOrEqual(after.totalEnergy, before.totalEnergy)
+    }
+    func testStopThenStartOpensASessionAtZero_andTheSecondEndSignalComesLate() {
+        let (b, out) = ridden { $0.secondEndSignalDelay = 0.6 }
+        for w: [UInt8] in [[0x00], [0x08, 0x01]] { b.write("2AD9", w) }
+        func stopped() -> Bool { out().contains { $0.0 == "2ADA" && $0.1 == [0x02, 0x01] } }
+        b.frameTick(at: 41, rider: .init(cadence: 72, pedalling: true))   // a stop on a running session lands at the next frame (W1 L74, W2 L44)
+        XCTAssertEqual(out().last { $0.0 == "2AD3" }?.1, [0x00, 0x01])
+        XCTAssertFalse(stopped())
+        b.advance(to: 41.7)
+        XCTAssertTrue(stopped())
+        for w: [UInt8] in [[0x00], [0x09, 30, 0], [0x07]] { b.write("2AD9", w) }
+        for s in 42...45 { b.frameTick(at: Double(s), rider: .init(cadence: 72, pedalling: true)) }
+        XCTAssertLessThan(frames(out()).last!.elapsedTime, 6)
+    }
+    func testTheFaultKnobs() {
+        let (deaf, a) = ridden { $0.ignoresStop = true }
+        deaf.write("2AD9", [0x00]); deaf.write("2AD9", [0x08, 0x01])
+        deaf.frameTick(at: 41, rider: .init(cadence: 72, pedalling: true))
+        XCTAssertNotEqual(a().last { $0.0 == "2AD3" }?.1, [0x00, 0x01])
+        let (kept, k) = ridden { $0.keepsNumbersAcrossSessions = true }
+        for w: [UInt8] in [[0x00], [0x08, 0x01]] { kept.write("2AD9", w) }
+        kept.frameTick(at: 41, rider: .init(cadence: 72, pedalling: true))
+        XCTAssertEqual(k().last { $0.0 == "2AD3" }?.1, [0x00, 0x01], "control: the old session ended")
+        for w: [UInt8] in [[0x00], [0x07]] { kept.write("2AD9", w) }
+        for s in 42...45 { kept.frameTick(at: Double(s), rider: .init(cadence: 72, pedalling: true)) }
+        XCTAssertGreaterThan(frames(k()).last!.elapsedTime, 38)
+    }
 }

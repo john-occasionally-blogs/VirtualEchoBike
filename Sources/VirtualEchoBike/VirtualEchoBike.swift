@@ -507,6 +507,16 @@ public final class VirtualEchoBike {
         /// the next session-open frame carries.
         public var openFrameIntegrators: Integrators?
 
+        /// Seconds between the two signals of an END, 2AD3 0001 and then 2ADA 0201. Captured: 0.001 to
+        /// 0.60 s (W1 0.600, R2 0.224, S3 0.149). 0 sends them together. Needs `advance(to:)` between frames.
+        public var secondEndSignalDelay = 0.0
+        /// NEVER SEEN, faults for testing a client: the console answers a stop with success and does
+        /// nothing; or ends the session only this many seconds later; or opens the next session with
+        /// the old session's numbers instead of 0.
+        public var ignoresStop = false
+        public var stopLandsAfter: Double?
+        public var keepsNumbersAcrossSessions = false
+
         public init() {}
     }
 
@@ -668,11 +678,19 @@ public final class VirtualEchoBike {
         case .idle, .ended:
             openSession(viaControlPoint: true)
         default:
-            break                                                         // unmeasured
+            break                                                         // measured 2026-12-22: an open session goes on counting
         }
     }
 
+    private var stopDueAt: Double?
+
     private func stopFromControlPoint() {
+        if config.ignoresStop { return }
+        if let wait = config.stopLandsAfter { stopDueAt = now + wait; return }
+        landStop()
+    }
+
+    private func landStop() {
         switch phase {
         case .running, .coasting:
             stopPending = true                                            // lands at the next frame (W1 L74, W2 L44)
@@ -712,6 +730,7 @@ public final class VirtualEchoBike {
     /// state rows precede it.
     public func frameTick(at t: Double, rider: Rider) {
         advance(to: t)
+        if let due = stopDueAt, t >= due { stopDueAt = nil; landStop() }
         let dt = lastTick.map { t - $0 } ?? 1.0
         lastTick = t
         lastRider = rider
@@ -835,7 +854,8 @@ public final class VirtualEchoBike {
     }
 
     private func openSession(viaControlPoint: Bool, pedalOpen: Rider? = nil) {
-        integrator.reset()
+        let kept = config.keepsNumbersAcrossSessions ? basis.integrators : nil
+        if kept == nil { integrator.reset() }
         openedViaControlPoint = viaControlPoint
         targetAtOpen = target
         stopPending = false
@@ -849,6 +869,7 @@ public final class VirtualEchoBike {
             open.integrators = carried
             config.openFrameIntegrators = nil
         }
+        if let kept { open.integrators = kept; basis.integrators = kept }
         open = withRemainingTime(open)
         if let rider = pedalOpen {
             // The pedal-open frame carries the live cadence and bpm and precedes 000d (H1 L18).
@@ -869,7 +890,11 @@ public final class VirtualEchoBike {
 
     private func endSession(_ cause: EndCause) {
         setTrainingStatus(0x01, notify: true)
-        emit(UUIDs.machineStatus, [0x02, 0x01])
+        if config.secondEndSignalDelay > 0 {
+            scheduled.append((now + config.secondEndSignalDelay, UUIDs.machineStatus, [0x02, 0x01]))
+        } else {
+            emit(UUIDs.machineStatus, [0x02, 0x01])
+        }
         phase = .ended(cause)
         if cause != .consoleButton { screen = .frozenEnd }
         if cause == .target { target = nil }                              // unmeasured: the target is spent
